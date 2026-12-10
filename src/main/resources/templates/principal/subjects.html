@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Subjects &amp; Terms · WSIMS</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+    <script>try{if(localStorage.getItem('wsims-theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}</script>
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{layout/sidebar :: sidebar('subjects')}"></div>
+    <div th:replace="~{layout/topbar :: topbar}"></div>
+    <div th:replace="~{layout/sidebar :: backdrop}"></div>
+
+    <main class="content">
+        <div class="page-head">
+            <h1>Subjects &amp; Terms</h1>
+            <p>The school's subject list and academic terms. Subjects and terms are separate: teachers pick a term when they create an exam.</p>
+        </div>
+
+        <div th:if="${success}" class="alert success"><i class="bi bi-check-circle-fill"></i> <span th:text="${success}">Done</span></div>
+        <div th:if="${error}" class="alert error"><i class="bi bi-exclamation-circle-fill"></i> <span th:text="${error}">Error</span></div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3><i class="bi bi-collection-fill"></i> Subjects</h3>
+                <table class="wsims-table" th:if="${not #lists.isEmpty(subjects)}">
+                    <thead><tr><th>Name</th><th>Code</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${subjects}">
+                        <td th:text="${s.name}">Mathematics</td>
+                        <td th:text="${s.code} ?: '—'">MATH</td>
+                        <td>
+                            <div style="display:flex; gap:6px; justify-content:flex-end;">
+                                <button type="button" class="btn btn-outline edit-btn" style="padding:4px 10px; font-size:12px;"
+                                        data-form="subject" th:data-url="@{/principal/subjects/{id}/edit(id=${s.id})}"
+                                        th:data-name="${s.name}" th:data-code="${s.code}">
+                                    <i class="bi bi-pencil-fill"></i> Edit
+                                </button>
+                                <form th:action="@{/principal/subjects/{id}/delete(id=${s.id})}" method="post" style="margin:0;">
+                                    <button type="submit" class="btn btn-danger" style="padding:4px 10px; font-size:12px;"
+                                            data-confirm="Delete this subject? This cannot be undone.">
+                                        <i class="bi bi-trash-fill"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty-state" th:if="${#lists.isEmpty(subjects)}">
+                    <i class="bi bi-inbox"></i> No subjects registered yet.
+                </div>
+            </div>
+
+            <div class="card" style="align-self:start;">
+                <h3 id="subjectFormTitle"><i class="bi bi-plus-circle-fill"></i> Register a Subject</h3>
+                <form id="subjectForm" th:action="@{/principal/subjects}" method="post">
+                    <div class="field"><label for="subjectName">Subject Name</label>
+                        <input id="subjectName" name="name" type="text" placeholder="e.g. Mathematics" required/>
+                    </div>
+                    <div class="field"><label for="subjectCode">Code (optional)</label>
+                        <input id="subjectCode" name="code" type="text" placeholder="e.g. MATH"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="subjectSubmit"><i class="bi bi-plus-circle-fill"></i> Register Subject</button>
+                    <button type="button" class="btn btn-outline" id="subjectCancel" hidden>Cancel edit</button>
+                </form>
+            </div>
+        </div>
+        <div class="grid grid-2" style="margin-top:18px;">
+            <div class="card">
+                <h3><i class="bi bi-calendar3"></i> Academic Terms</h3>
+                <table class="wsims-table" th:if="${not #lists.isEmpty(terms)}">
+                    <thead><tr><th>Name</th><th>Start</th><th>End</th><th>Current</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${terms}">
+                        <td th:text="${t.name}">Term 1, 2026</td>
+                        <td th:text="${t.startDate}">2026-01-12</td>
+                        <td th:text="${t.endDate}">2026-04-03</td>
+                        <td><span class="status" th:classappend="${t.current} ? 'active' : 'read'" th:text="${t.current} ? 'Yes' : 'No'">No</span></td>
+                        <td>
+                            <div style="display:flex; gap:6px; justify-content:flex-end;">
+                                <form th:if="${not t.current}" th:action="@{/principal/subjects/terms/{id}/set-current(id=${t.id})}" method="post" style="margin:0;">
+                                    <button type="submit" class="btn btn-outline" style="padding:4px 10px; font-size:12px;">Set Current</button>
+                                </form>
+                                <button type="button" class="btn btn-outline edit-btn" style="padding:4px 10px; font-size:12px;"
+                                        data-form="term" th:data-url="@{/principal/subjects/terms/{id}/edit(id=${t.id})}"
+                                        th:data-name="${t.name}" th:data-start="${t.startDate}" th:data-end="${t.endDate}">
+                                    <i class="bi bi-pencil-fill"></i> Edit
+                                </button>
+                                <form th:action="@{/principal/subjects/terms/{id}/delete(id=${t.id})}" method="post" style="margin:0;">
+                                    <button type="submit" class="btn btn-danger" style="padding:4px 10px; font-size:12px;"
+                                            data-confirm="Delete this term? This cannot be undone.">
+                                        <i class="bi bi-trash-fill"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty-state" th:if="${#lists.isEmpty(terms)}">
+                    <i class="bi bi-inbox"></i> No terms added yet.
+                </div>
+            </div>
+
+            <div class="card" style="align-self:start;">
+                <h3 id="termFormTitle"><i class="bi bi-calendar-plus-fill"></i> Add a Term</h3>
+                <form id="termForm" th:action="@{/principal/subjects/terms}" method="post">
+                    <div class="field"><label for="termName">Term Name</label>
+                        <input id="termName" name="name" type="text" placeholder="e.g. Term 1, 2027" required/>
+                    </div>
+                    <div class="field"><label for="termStart">Start Date</label>
+                        <input id="termStart" name="startDate" type="date" required/>
+                    </div>
+                    <div class="field"><label for="termEnd">End Date</label>
+                        <input id="termEnd" name="endDate" type="date" required/>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="termSubmit"><i class="bi bi-plus-circle-fill"></i> Add Term</button>
+                    <button type="button" class="btn btn-outline" id="termCancel" hidden>Cancel edit</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/main.js}"></script>
+<script>
+    // "Edit" loads a subject/term into the form on the right and switches it to "Save Changes".
+    (function () {
+        var forms = {
+            subject: { form: 'subjectForm', title: 'subjectFormTitle', submit: 'subjectSubmit', cancel: 'subjectCancel',
+                       fields: { name: 'subjectName', code: 'subjectCode' }, editTitle: 'Edit Subject' },
+            term:    { form: 'termForm', title: 'termFormTitle', submit: 'termSubmit', cancel: 'termCancel',
+                       fields: { name: 'termName', start: 'termStart', end: 'termEnd' }, editTitle: 'Edit Term' }
+        };
+        Object.keys(forms).forEach(function (kind) {
+            var cfg = forms[kind];
+            var form = document.getElementById(cfg.form);
+            var title = document.getElementById(cfg.title);
+            var submit = document.getElementById(cfg.submit);
+            var cancel = document.getElementById(cfg.cancel);
+            var original = { action: form.getAttribute('action'), title: title.innerHTML, submit: submit.innerHTML };
+
+            function reset() {
+                form.setAttribute('action', original.action);
+                title.innerHTML = original.title;
+                submit.innerHTML = original.submit;
+                cancel.hidden = true;
+                form.reset();
+            }
+            cancel.addEventListener('click', reset);
+
+            document.querySelectorAll('.edit-btn[data-form="' + kind + '"]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    form.setAttribute('action', btn.dataset.url);
+                    Object.keys(cfg.fields).forEach(function (key) {
+                        document.getElementById(cfg.fields[key]).value = btn.dataset[key] || '';
+                    });
+                    title.innerHTML = '<i class="bi bi-pencil-square"></i> ' + cfg.editTitle;
+                    submit.innerHTML = '<i class="bi bi-save-fill"></i> Save Changes';
+                    cancel.hidden = false;
+                    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    document.getElementById(cfg.fields.name).focus();
+                });
+            });
+        });
+    })();
+</script>
+</body>
+</html>
